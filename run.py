@@ -42,6 +42,19 @@ def cut(nets, part0):
     return count
 
 
+def gains(cells, nets, part0):
+    gain = {cell: 0 for cell in cells}
+    for members in nets.values():
+        in_part0 = sum(cell in part0 for cell in members)
+        for cell in members:
+            same_side = in_part0 if cell in part0 else len(members) - in_part0
+            if same_side == 1:
+                gain[cell] += 1
+            if same_side == len(members):
+                gain[cell] -= 1
+    return gain
+
+
 def print_partition(cells, nets, part0):
     print('CUT', cut(nets, part0))
     print('PART0', *sorted(part0))
