@@ -55,6 +55,32 @@ def gains(cells, nets, part0):
     return gain
 
 
+def fm_pass(cells, nets, init):
+    """Run one FM pass from init (the PART0 cells).
+
+    Returns the moves in order as (cell, cut after the move).
+    """
+    n = len(cells)
+    low, high = 2 * n // 5, -(-3 * n // 5)  # floor(0.4 n), ceil(0.6 n)
+    part0 = set(init)
+    unlocked = set(cells)
+    moves = []
+    while True:
+        legal = []
+        for cell in unlocked:
+            size0 = len(part0) - 1 if cell in part0 else len(part0) + 1
+            if low <= size0 <= high and low <= n - size0 <= high:
+                legal.append(cell)
+        if not legal:
+            return moves
+        # full recompute each move; gain buckets would make this faster on big netlists
+        gain = gains(cells, nets, part0)
+        best = min(legal, key=lambda cell: (-gain[cell], cell))
+        part0 ^= {best}
+        unlocked.remove(best)
+        moves.append((best, cut(nets, part0)))
+
+
 def print_partition(cells, nets, part0):
     print('CUT', cut(nets, part0))
     print('PART0', *sorted(part0))
@@ -65,7 +91,10 @@ def main():
     if len(sys.argv) != 3 or sys.argv[1] != 'pass':
         sys.exit('usage: python3 run.py pass FILE')
     cells, nets, init = parse(sys.argv[2])
-    print_partition(cells, nets, set(init))
+    part0 = set(init)
+    for cell, _ in fm_pass(cells, nets, init):
+        part0 ^= {cell}
+    print_partition(cells, nets, part0)
 
 
 if __name__ == '__main__':
