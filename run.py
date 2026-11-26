@@ -81,6 +81,18 @@ def fm_pass(cells, nets, init):
         moves.append((best, cut(nets, part0)))
 
 
+def best_prefix(nets, init, moves):
+    """Apply the shortest prefix of moves that reaches the smallest cut."""
+    keep, best_cut = 0, cut(nets, set(init))
+    for i, (_, cut_after) in enumerate(moves, 1):
+        if cut_after < best_cut:
+            keep, best_cut = i, cut_after
+    part0 = set(init)
+    for cell, _ in moves[:keep]:
+        part0 ^= {cell}
+    return part0
+
+
 def print_partition(cells, nets, part0):
     print('CUT', cut(nets, part0))
     print('PART0', *sorted(part0))
@@ -91,10 +103,8 @@ def main():
     if len(sys.argv) != 3 or sys.argv[1] != 'pass':
         sys.exit('usage: python3 run.py pass FILE')
     cells, nets, init = parse(sys.argv[2])
-    part0 = set(init)
-    for cell, _ in fm_pass(cells, nets, init):
-        part0 ^= {cell}
-    print_partition(cells, nets, part0)
+    moves = fm_pass(cells, nets, init)
+    print_partition(cells, nets, best_prefix(nets, init, moves))
 
 
 if __name__ == '__main__':
