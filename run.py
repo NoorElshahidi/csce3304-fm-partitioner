@@ -33,14 +33,26 @@ def parse(path):
     return cells, nets, init
 
 
+def cut(nets, part0):
+    count = 0
+    for members in nets.values():
+        in_part0 = sum(cell in part0 for cell in members)
+        if 0 < in_part0 < len(members):
+            count += 1
+    return count
+
+
+def print_partition(cells, nets, part0):
+    print('CUT', cut(nets, part0))
+    print('PART0', *sorted(part0))
+    print('PART1', *sorted(cell for cell in cells if cell not in part0))
+
+
 def main():
     if len(sys.argv) != 3 or sys.argv[1] != 'pass':
         sys.exit('usage: python3 run.py pass FILE')
     cells, nets, init = parse(sys.argv[2])
-    print('cells', *cells)
-    for name, members in nets.items():
-        print('net', name, *members)
-    print('init', *init)
+    print_partition(cells, nets, set(init))
 
 
 if __name__ == '__main__':
