@@ -2,8 +2,11 @@ import sys
 
 
 def read_tokens(path):
-    with open(path) as f:
-        return [tok for line in f for tok in line.split('#', 1)[0].split()]
+    try:
+        with open(path) as f:
+            return [tok for line in f for tok in line.split('#', 1)[0].split()]
+    except OSError as err:
+        sys.exit(f'{path}: {err.strerror}')
 
 
 def parse(path):
@@ -30,6 +33,15 @@ def parse(path):
             init += args
         else:
             sys.exit(f'{path}: unknown directive {kind}')
+
+    known = set(cells)
+    for name, members in nets.items():
+        for cell in members:
+            if cell not in known:
+                sys.exit(f'{path}: net {name} uses unknown cell {cell}')
+    for cell in init:
+        if cell not in known:
+            sys.exit(f'{path}: .init uses unknown cell {cell}')
     return cells, nets, init
 
 
