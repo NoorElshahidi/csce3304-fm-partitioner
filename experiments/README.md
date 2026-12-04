@@ -28,8 +28,11 @@ measure the submitted code. Everything is scored the same way: the number of cut
 
 For item 4, part40 has mostly small nets, so the two cost functions often agree there. Running it on a
 netlist with bigger nets shows the difference more clearly:
-`python3 experiments/clique.py experiments/results/netlists/n200_s3_p2-6.txt` (the file is created by
-`compare.py`, or make one with the generator below).
+
+```bash
+python3 experiments/gen_netlist.py 200 --pins 2 6 --seed 3 > experiments/results/big200.txt
+python3 experiments/clique.py experiments/results/big200.txt
+```
 
 Item 5 runs the plain scan up to 4,000 cells by default (about half a minute there) and the bucket
 version up to 16,000. Use `--sizes` and `--max-scan` to change that.
