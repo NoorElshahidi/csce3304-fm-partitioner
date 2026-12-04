@@ -149,8 +149,8 @@ SIDE_COLOURS = ('#2f6fd0', '#e0702a')  # PART0 blue, PART1 orange
 CUT_COLOUR, NET_COLOUR = '#d62728', '#a0a0a0'
 
 
-def layout(cells, part0, gap=56, margin=40, top=90, middle=80):
-    """Place each side's cells on a grid inside its own region.
+def layout(cells, nets, part0, gap=56, margin=40, top=90, middle=80, rounds=12):
+    """Place each side's cells on a grid inside its own region, connected cells close together.
 
     Returns (cell -> (x, y), the two region boxes as (x, y, w, h), width, height).
     """
@@ -158,20 +158,43 @@ def layout(cells, part0, gap=56, margin=40, top=90, middle=80):
     cols = [max(1, math.ceil(math.sqrt(len(side)))) for side in sides]
     rows = max(max(1, math.ceil(len(side) / col)) for side, col in zip(sides, cols))
 
-    pos, boxes, x = {}, [], margin
+    slots, boxes, x = [], [], margin
     for side, col in zip(sides, cols):
         w, h = col * gap + gap // 2, rows * gap + gap // 2
-        for i, cell in enumerate(side):
-            pos[cell] = (x + gap * 3 // 4 + (i % col) * gap, top + gap * 3 // 4 + (i // col) * gap)
+        slots.append([(x + gap * 3 // 4 + (i % col) * gap, top + gap * 3 // 4 + (i // col) * gap)
+                      for i in range(len(side))])
         boxes.append((x, top, w, h))
         x += w + middle
+    pos = {cell: slot for side, side_slots in zip(sides, slots) for cell, slot in zip(side, side_slots)}
+
+    neighbours = {cell: [] for cell in cells}
+    for members in nets.values():
+        for cell in members:
+            neighbours[cell] += [other for other in members if other != cell]
+
+    # Each round, sort a side's cells by where their neighbours are (rows by y, then x
+    # inside a row) and hand out the grid slots in that order. Stars get shorter, and
+    # cells on cut nets drift towards the other side.
+    for _ in range(rounds):
+        for side, side_slots, col in zip(sides, slots, cols):
+            target = {}
+            for cell in side:
+                others = neighbours[cell] or [cell]
+                target[cell] = (sum(pos[o][0] for o in others) / len(others),
+                                sum(pos[o][1] for o in others) / len(others))
+            by_y = sorted(side, key=lambda c: (target[c][1], c))
+            order = []
+            for start in range(0, len(by_y), col):
+                order += sorted(by_y[start:start + col], key=lambda c: (target[c][0], c))
+            for cell, slot in zip(order, side_slots):
+                pos[cell] = slot
     width = max(x - middle + margin, 680)  # at least as wide as the legend
     height = top + rows * gap + gap // 2 + 90
     return pos, boxes, width, height
 
 
 def draw_svg(cells, nets, part0):
-    pos, boxes, width, height = layout(cells, part0)
+    pos, boxes, width, height = layout(cells, nets, part0)
     size0, size1 = len(part0), len(cells) - len(part0)
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
            f'viewBox="0 0 {width} {height}" font-family="Helvetica, Arial, sans-serif">',
