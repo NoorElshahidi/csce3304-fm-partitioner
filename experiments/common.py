@@ -11,7 +11,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 RESULTS = os.path.join(HERE, 'results')
-PUBLIC = os.path.join(REPO, 'ProfessorInput', 'option3_fm', 'tests', 'fm', 'visible')
+# Folder with the handout's public inputs (part12.txt, part40.txt, ...). Set FM_PUBLIC to
+# point somewhere else, e.g. FM_PUBLIC=/path/to/option3_fm/tests/fm/visible
+PUBLIC = os.environ.get('FM_PUBLIC') or os.path.join(REPO, 'ProfessorInput', 'option3_fm', 'tests', 'fm', 'visible')
 
 sys.path.insert(0, REPO)
 import run  # noqa: E402
@@ -21,7 +23,7 @@ def public(name):
     """Path of a public test file, e.g. public('part40')."""
     path = os.path.join(PUBLIC, name + '.txt')
     if not os.path.exists(path):
-        sys.exit(f'{path} not found: copy the public test files there or pass a path')
+        sys.exit(f'{path} not found: set FM_PUBLIC to the folder with the public test files')
     return path
 
 
