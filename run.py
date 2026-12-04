@@ -1,4 +1,9 @@
+import math
 import sys
+from xml.sax.saxutils import escape
+
+USAGE = '''usage: python3 run.py pass FILE
+       python3 run.py draw FILE PARTITION'''
 
 
 def read_tokens(path):
@@ -111,12 +116,123 @@ def print_partition(cells, nets, part0):
     print('PART1', *sorted(cell for cell in cells if cell not in part0))
 
 
+def read_partition(path, cells):
+    """Read a CUT / PART0 / PART1 file and return the set of PART0 cells."""
+    try:
+        with open(path) as f:
+            lines = f.read().splitlines()
+    except OSError as err:
+        sys.exit(f'{path}: {err.strerror}')
+
+    sides = {}
+    for line in lines:
+        words = line.split()
+        if words and words[0] in ('PART0', 'PART1'):
+            sides[words[0]] = words[1:]
+    if set(sides) != {'PART0', 'PART1'}:
+        sys.exit(f'{path}: needs a PART0 line and a PART1 line')
+
+    listed = sides['PART0'] + sides['PART1']
+    known = set(cells)
+    for cell in listed:
+        if cell not in known:
+            sys.exit(f'{path}: unknown cell {cell}')
+    if len(listed) != len(set(listed)):
+        sys.exit(f'{path}: a cell is listed more than once')
+    missing = known - set(listed)
+    if missing:
+        sys.exit(f'{path}: cell {min(missing)} is on neither side')
+    return set(sides['PART0'])
+
+
+SIDE_COLOURS = ('#2f6fd0', '#e0702a')  # PART0 blue, PART1 orange
+CUT_COLOUR, NET_COLOUR = '#d62728', '#a0a0a0'
+
+
+def layout(cells, part0, gap=56, margin=40, top=90, middle=80):
+    """Place each side's cells on a grid inside its own region.
+
+    Returns (cell -> (x, y), the two region boxes as (x, y, w, h), width, height).
+    """
+    sides = [sorted(c for c in cells if c in part0), sorted(c for c in cells if c not in part0)]
+    cols = [max(1, math.ceil(math.sqrt(len(side)))) for side in sides]
+    rows = max(max(1, math.ceil(len(side) / col)) for side, col in zip(sides, cols))
+
+    pos, boxes, x = {}, [], margin
+    for side, col in zip(sides, cols):
+        w, h = col * gap + gap // 2, rows * gap + gap // 2
+        for i, cell in enumerate(side):
+            pos[cell] = (x + gap * 3 // 4 + (i % col) * gap, top + gap * 3 // 4 + (i // col) * gap)
+        boxes.append((x, top, w, h))
+        x += w + middle
+    width = max(x - middle + margin, 680)  # at least as wide as the legend
+    height = top + rows * gap + gap // 2 + 90
+    return pos, boxes, width, height
+
+
+def draw_svg(cells, nets, part0):
+    pos, boxes, width, height = layout(cells, part0)
+    size0, size1 = len(part0), len(cells) - len(part0)
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+           f'viewBox="0 0 {width} {height}" font-family="Helvetica, Arial, sans-serif">',
+           f'<rect width="{width}" height="{height}" fill="white"/>',
+           f'<text x="40" y="38" font-size="22" font-weight="bold">'
+           f'CUT {cut(nets, part0)} | PART0 {size0} cells | PART1 {size1} cells</text>',
+           f'<text x="40" y="62" font-size="13" fill="#555">{len(cells)} cells, {len(nets)} nets. '
+           f'Each net is a star from its centre dot to its cells.</text>']
+
+    for (x, y, w, h), label, colour in zip(boxes, ('PART0', 'PART1'), SIDE_COLOURS):
+        out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" '
+                   f'fill="{colour}" fill-opacity="0.07" stroke="{colour}" stroke-width="1.5"/>')
+        out.append(f'<text x="{x + 10}" y="{y - 8}" font-size="15" font-weight="bold" '
+                   f'fill="{colour}">{label}</text>')
+
+    # uncut nets first, so the cut ones are drawn on top
+    stars = []
+    for members in nets.values():
+        in_part0 = sum(cell in part0 for cell in members)
+        stars.append((0 < in_part0 < len(members), members))
+    for is_cut, members in sorted(stars, key=lambda star: star[0]):
+        colour, stroke = (CUT_COLOUR, 2) if is_cut else (NET_COLOUR, 1)
+        cx = sum(pos[c][0] for c in members) / len(members)
+        cy = sum(pos[c][1] for c in members) / len(members)
+        for c in members:
+            out.append(f'<line x1="{cx:.1f}" y1="{cy:.1f}" x2="{pos[c][0]}" y2="{pos[c][1]}" '
+                       f'stroke="{colour}" stroke-width="{stroke}" stroke-opacity="0.8"/>')
+        out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="3" fill="{colour}"/>')
+
+    for cell in cells:
+        x, y = pos[cell]
+        colour = SIDE_COLOURS[0] if cell in part0 else SIDE_COLOURS[1]
+        out.append(f'<circle cx="{x}" cy="{y}" r="17" fill="white" stroke="{colour}" stroke-width="2.5"/>')
+        out.append(f'<text x="{x}" y="{y + 4}" font-size="11" text-anchor="middle">{escape(cell)}</text>')
+
+    ly = height - 50
+    out += [f'<line x1="40" y1="{ly}" x2="80" y2="{ly}" stroke="{CUT_COLOUR}" stroke-width="2"/>',
+            f'<text x="88" y="{ly + 4}" font-size="13">cut net</text>',
+            f'<line x1="170" y1="{ly}" x2="210" y2="{ly}" stroke="{NET_COLOUR}" stroke-width="1"/>',
+            f'<text x="218" y="{ly + 4}" font-size="13">uncut net</text>',
+            f'<circle cx="310" cy="{ly}" r="3" fill="{NET_COLOUR}"/>',
+            f'<text x="320" y="{ly + 4}" font-size="13">net centre</text>',
+            f'<circle cx="420" cy="{ly}" r="9" fill="white" stroke="{SIDE_COLOURS[0]}" stroke-width="2.5"/>',
+            f'<text x="435" y="{ly + 4}" font-size="13">PART0 cell</text>',
+            f'<circle cx="540" cy="{ly}" r="9" fill="white" stroke="{SIDE_COLOURS[1]}" stroke-width="2.5"/>',
+            f'<text x="555" y="{ly + 4}" font-size="13">PART1 cell</text>',
+            '</svg>']
+    return '\n'.join(out) + '\n'
+
+
 def main():
-    if len(sys.argv) != 3 or sys.argv[1] != 'pass':
-        sys.exit('usage: python3 run.py pass FILE')
-    cells, nets, init = parse(sys.argv[2])
-    moves = fm_pass(cells, nets, init)
-    print_partition(cells, nets, best_prefix(nets, init, moves))
+    args = sys.argv[1:]
+    if len(args) == 2 and args[0] == 'pass':
+        cells, nets, init = parse(args[1])
+        moves = fm_pass(cells, nets, init)
+        print_partition(cells, nets, best_prefix(nets, init, moves))
+    elif len(args) == 3 and args[0] == 'draw':
+        cells, nets, _ = parse(args[1])
+        sys.stdout.write(draw_svg(cells, nets, read_partition(args[2], cells)))
+    else:
+        sys.exit(USAGE)
 
 
 if __name__ == '__main__':
