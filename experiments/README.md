@@ -75,6 +75,18 @@ Writes a netlist in the project's input format to standard output. `--clusters 4
 into groups of those sizes and keeps a fraction `--inside` (0.9 by default) of the nets inside one group.
 Cell names are shuffled so they say nothing about the groups.
 
+## Animation of one pass
+
+```bash
+python3 experiments/animate_pass.py [NETLIST]
+```
+
+Draws every move of one FM pass from `run.py` (pass1.txt by default, or any netlist with an `.init`):
+locked cells turn dark, cut nets are red, gains are shown under each cell, and the last frame rewinds to
+the kept prefix. Writes `results/pass_animation.gif` (needs matplotlib and Pillow).
+
+![One FM pass on pass1.txt](results/pass_animation.gif)
+
 ## Other files
 
 - `common.py`: loading netlists, seeded random balanced starts, the kept-prefix rule, output paths.
