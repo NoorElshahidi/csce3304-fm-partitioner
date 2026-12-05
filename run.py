@@ -1,8 +1,10 @@
 import math
 import sys
 from xml.sax.saxutils import escape
+import random
 
 USAGE = '''usage: python3 run.py pass FILE
+       python3 run.py part FILE
        python3 run.py draw FILE PARTITION'''
 
 
@@ -109,6 +111,26 @@ def best_prefix(nets, init, moves):
         part0 ^= {cell}
     return part0
 
+def improve(cells,nets,part0):
+    current=cut(nets,part0)
+    while True:
+        moved =best_prefix(nets,part0,fm_pass(cells, nets,part0))
+        moved_cut=cut(nets,moved)
+        if moved_cut>=current:
+            return part0,current
+        part0, current=moved, moved_cut
+
+def part(cells,nets,starts=10,seed=1):
+    rng=random.Random(seed)
+    best_part0, best_cut = None, None
+    for _ in range (starts):
+        order=cells[:]
+        rng.shuffle(order)
+        part0, found= improve(cells, nets, set(order[:len(order)//2]))
+
+        if best_cut is None or found < best_cut:
+            best_part0, best_cut=part0, found
+    return best_part0
 
 def print_partition(cells, nets, part0):
     print('CUT', cut(nets, part0))
@@ -251,6 +273,9 @@ def main():
         cells, nets, init = parse(args[1])
         moves = fm_pass(cells, nets, init)
         print_partition(cells, nets, best_prefix(nets, init, moves))
+    elif len(args) == 2 and args[0] == 'part':
+        cells, nets, _ = parse(args[1])
+        print_partition(cells, nets, part(cells, nets))
     elif len(args) == 3 and args[0] == 'draw':
         cells, nets, _ = parse(args[1])
         sys.stdout.write(draw_svg(cells, nets, read_partition(args[2], cells)))
