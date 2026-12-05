@@ -53,62 +53,83 @@ def parse(path):
 
 
 def cut(nets, part0):
-    count = 0
+    count=0
     for members in nets.values():
-        in_part0 = sum(cell in part0 for cell in members)
-        if 0 < in_part0 < len(members):
-            count += 1
+        sides=set()
+        for cell in members:
+            sides.add(cell in part0)
+        if len (sides)== 2:
+            count+= 1
     return count
 
 
-def gains(cells, nets, part0):
-    gain = {cell: 0 for cell in cells}
+def gains(cells,nets,part0):
+    gain={}
+    for cell in cells:
+        gain[cell]= 0
     for members in nets.values():
-        in_part0 = sum(cell in part0 for cell in members)
+        in_part0= 0
         for cell in members:
-            same_side = in_part0 if cell in part0 else len(members) - in_part0
-            if same_side == 1:
-                gain[cell] += 1
-            if same_side == len(members):
-                gain[cell] -= 1
+            if cell in part0:
+                in_part0+=1
+        for cell in members:
+            if cell in part0:
+                mine,other=in_part0,len(members)-in_part0
+            else:
+                mine,other=len(members)-in_part0,in_part0
+            if mine==1:
+                gain[cell]+=1
+            if other==0:
+                gain[cell]-=1
     return gain
 
 
-def fm_pass(cells, nets, init):
-    """Run one FM pass from init (the PART0 cells).
-
-    Returns the moves in order as (cell, cut after the move).
-    """
-    n = len(cells)
-    low, high = 2 * n // 5, -(-3 * n // 5)  # floor(0.4 n), ceil(0.6 n)
+def fm_pass(cells, nets,init):
+    n=len(cells)
+    low= 2*n//5 
+    high=(3*n+4)//5 
     part0 = set(init)
-    unlocked = set(cells)
-    moves = []
-    while True:
-        legal = []
-        for cell in unlocked:
-            size0 = len(part0) - 1 if cell in part0 else len(part0) + 1
-            if low <= size0 <= high and low <= n - size0 <= high:
-                legal.append(cell)
-        if not legal:
-            return moves
-        # full recompute each move; gain buckets would make this faster on big netlists
-        gain = gains(cells, nets, part0)
-        best = min(legal, key=lambda cell: (-gain[cell], cell))
-        part0 ^= {best}
-        unlocked.remove(best)
-        moves.append((best, cut(nets, part0)))
+    free=sorted(cells)
+    moves=[]
+    while free:
+        gain=gains(cells,nets, part0)
+        best=None
+        for cell in free:
+            if cell in part0:
+                size0 =len(part0)-1
+            else:
+                size0=len(part0)+ 1
+            size1=n-size0
+            if size0<low or size0>high or size1<low or size1>high:
+                continue
+            if best is None or gain[cell]>gain[best]:
+                best=cell
+        if best is None:
+            break
+        free.remove(best)
+        if best in part0:
+            part0.remove(best)
+        else:
+            part0.add(best)
+        moves.append((best,cut(nets,part0)))
+    return moves
 
 
-def best_prefix(nets, init, moves):
-    """Apply the shortest prefix of moves that reaches the smallest cut."""
-    keep, best_cut = 0, cut(nets, set(init))
-    for i, (_, cut_after) in enumerate(moves, 1):
-        if cut_after < best_cut:
-            keep, best_cut = i, cut_after
-    part0 = set(init)
+def best_prefix(nets,init,moves):
+    best_cut= cut(nets,set(init))
+    keep= 0
+    i=0
+    while i<len(moves):
+        if moves[i][1]<best_cut:
+            best_cut=moves[i][1]
+            keep=i+1
+        i+=1
+    part0 =set(init)
     for cell, _ in moves[:keep]:
-        part0 ^= {cell}
+        if cell in part0:
+            part0.remove(cell)
+        else:
+            part0.add(cell)
     return part0
 
 def improve(cells,nets,part0):
