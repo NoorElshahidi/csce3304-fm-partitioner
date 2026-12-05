@@ -5,10 +5,17 @@ Option 3: Fiduccia-Mattheyses bipartitioning of hypergraph netlists. Python 3.10
 ## Running it
 
 ```bash
-python3 run.py pass FILE    # one FM pass from the .init partition
+python3 run.py pass FILE              # one FM pass from the .init partition
+python3 run.py part FILE              # full partitioner, ignores any .init
+python3 run.py draw FILE PARTITION    # SVG picture of a partition (the output of part)
 ```
 
-`part` (the full partitioner) and `draw` (SVG output) are not written yet.
+For example:
+
+```bash
+python3 run.py part part40.txt > out.txt
+python3 run.py draw part40.txt out.txt > part40.svg
+```
 
 ## Input
 
@@ -49,7 +56,20 @@ empty prefix counts, so if no move helps, the starting partition is printed.
 
 Gains are recomputed from scratch before every move, which costs about
 (number of pins) per move. That is fast enough for the test netlists; gain
-buckets would make each move cheaper on large ones.
+buckets would make each move cheaper on large ones (see `experiments/fm_buckets.py`).
+
+## The full partitioner
+
+`part` tries 10 random balanced starts. For each one it shuffles the cells, puts
+the first n // 2 in PART0, and runs passes until a pass stops lowering the cut
+(that loop is `improve`). Then it prints the best of the 10. The random generator
+is seeded, so every run gives the same answer.
+
+## The picture
+
+`draw` puts each side in its own box, names every cell, draws each net as a star
+from a centre dot to its cells, shows cut nets in red, and puts the cut and the
+side sizes in the title.
 
 ## Code layout
 
@@ -62,4 +82,19 @@ Everything is in `run.py`:
 | `gains` | computes every cell's gain for a given PART0 |
 | `fm_pass` | runs one pass and returns the moves with the cut after each |
 | `best_prefix` | keeps the shortest prefix with the smallest cut |
+| `improve` | repeats passes until one no longer lowers the cut |
+| `part` | tries 10 seeded random balanced starts and keeps the best |
 | `print_partition` | prints the `CUT` / `PART0` / `PART1` lines |
+| `read_partition` | reads a `CUT` / `PART0` / `PART1` file for `draw` |
+| `layout`, `draw_svg` | place the cells and write the SVG |
+
+## Repository
+
+| Path | What is in it |
+|---|---|
+| `run.py` | the program the grader runs |
+| `slides.pdf` | the full slide deck (problem, solution, results, alternatives study) |
+| `presentation.pdf` | the shorter deck for the 10-minute presentation |
+| `decks/` | the same two decks as PowerPoint files |
+| `experiments/` | report items, alternatives (Kernighan-Lin, simulated annealing, gain buckets) and how to run them; see `experiments/README.md` |
+| `research/` | notes on the papers read, and the papers |
