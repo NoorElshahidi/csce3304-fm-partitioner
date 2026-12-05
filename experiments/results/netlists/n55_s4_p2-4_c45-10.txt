@@ -1,0 +1,111 @@
+.cells c01 c02 c03 c04 c05 c06 c07 c08 c09 c10 c11 c12 c13 c14 c15 c16 c17 c18 c19 c20 c21 c22 c23 c24 c25 c26 c27 c28 c29 c30 c31 c32 c33 c34 c35 c36 c37 c38 c39 c40 c41 c42 c43 c44 c45 c46 c47 c48 c49 c50 c51 c52 c53 c54 c55
+.net n0000 c06 c10 c31 c16
+.net n0001 c15 c11
+.net n0002 c06 c10 c05 c20
+.net n0003 c26 c47
+.net n0004 c10 c26 c05 c47
+.net n0005 c24 c34
+.net n0006 c52 c03
+.net n0007 c51 c22 c03
+.net n0008 c31 c26 c06 c47
+.net n0009 c16 c05 c31 c07
+.net n0010 c31 c47
+.net n0011 c40 c48 c33 c21
+.net n0012 c26 c31
+.net n0013 c42 c09 c01 c37
+.net n0014 c35 c36
+.net n0015 c24 c08
+.net n0016 c17 c03 c29
+.net n0017 c08 c45 c29 c46
+.net n0018 c08 c04
+.net n0019 c33 c13 c08
+.net n0020 c29 c13 c50 c30
+.net n0021 c16 c47
+.net n0022 c22 c09 c42 c18
+.net n0023 c07 c26
+.net n0024 c36 c11 c23
+.net n0025 c31 c10 c02
+.net n0026 c11 c19 c37
+.net n0027 c47 c16
+.net n0028 c32 c40
+.net n0029 c47 c10 c02 c05
+.net n0030 c20 c07
+.net n0031 c02 c05 c07 c31
+.net n0032 c22 c17 c40
+.net n0033 c05 c20 c07
+.net n0034 c44 c39 c43
+.net n0035 c05 c26 c47
+.net n0036 c10 c31 c07
+.net n0037 c32 c48 c52
+.net n0038 c23 c13 c53 c40
+.net n0039 c44 c01 c53 c46
+.net n0040 c20 c10 c47 c07
+.net n0041 c06 c02 c20
+.net n0042 c07 c31 c16 c20
+.net n0043 c31 c26 c20 c05
+.net n0044 c36 c34 c52
+.net n0045 c26 c05 c20
+.net n0046 c48 c30 c52
+.net n0047 c17 c22 c49
+.net n0048 c46 c19
+.net n0049 c01 c52 c04 c27
+.net n0050 c19 c44 c51 c28
+.net n0051 c43 c44 c48 c30
+.net n0052 c47 c20 c16 c07
+.net n0053 c16 c02 c31
+.net n0054 c16 c26
+.net n0055 c06 c20 c05
+.net n0056 c31 c05 c16
+.net n0057 c27 c35 c25
+.net n0058 c54 c37
+.net n0059 c16 c20
+.net n0060 c10 c06 c05 c07
+.net n0061 c31 c02
+.net n0062 c06 c16 c47 c05
+.net n0063 c51 c40 c12 c50
+.net n0064 c31 c07 c05 c10
+.net n0065 c13 c14
+.net n0066 c26 c06 c47
+.net n0067 c11 c36
+.net n0068 c50 c22
+.net n0069 c40 c43
+.net n0070 c53 c52
+.net n0071 c06 c20 c10
+.net n0072 c26 c31
+.net n0073 c02 c10 c31 c07
+.net n0074 c07 c26 c05 c16
+.net n0075 c51 c33 c35
+.net n0076 c49 c22 c52
+.net n0077 c53 c35 c08 c33
+.net n0078 c35 c54
+.net n0079 c20 c02 c05 c47
+.net n0080 c02 c16
+.net n0081 c10 c26
+.net n0082 c31 c47
+.net n0083 c47 c07 c05 c16
+.net n0084 c31 c10 c47 c06
+.net n0085 c09 c11
+.net n0086 c20 c29 c30
+.net n0087 c14 c22 c38 c28
+.net n0088 c06 c26 c05
+.net n0089 c13 c19
+.net n0090 c26 c02
+.net n0091 c08 c17 c41
+.net n0092 c16 c06
+.net n0093 c52 c38 c36 c42
+.net n0094 c15 c23 c35
+.net n0095 c42 c37 c32
+.net n0096 c13 c19 c46 c41
+.net n0097 c35 c53
+.net n0098 c47 c02 c20
+.net n0099 c03 c08
+.net n0100 c36 c49 c39
+.net n0101 c55 c49 c52
+.net n0102 c01 c55 c03 c51
+.net n0103 c46 c33 c44 c47
+.net n0104 c47 c07 c26 c06
+.net n0105 c07 c02
+.net n0106 c26 c31 c02 c07
+.net n0107 c17 c37 c52
+.net n0108 c35 c38 c19 c39
+.net n0109 c54 c34 c33

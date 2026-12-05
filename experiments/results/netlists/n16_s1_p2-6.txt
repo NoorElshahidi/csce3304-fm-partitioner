@@ -1,0 +1,33 @@
+.cells c01 c02 c03 c04 c05 c06 c07 c08 c09 c10 c11 c12 c13 c14 c15 c16
+.net n0000 c03 c02
+.net n0001 c09 c12 c11 c06 c03
+.net n0002 c03 c10
+.net n0003 c03 c08 c15 c13 c09
+.net n0004 c09 c13 c05 c07 c03
+.net n0005 c12 c11 c02 c06 c14
+.net n0006 c04 c07 c10 c12 c09 c08
+.net n0007 c13 c04 c16 c01 c06
+.net n0008 c15 c13 c01 c08 c04 c06
+.net n0009 c12 c02 c14 c05 c13
+.net n0010 c06 c08 c15 c03 c14 c10
+.net n0011 c02 c14 c12 c06 c09 c07
+.net n0012 c07 c08 c13 c10 c15 c04
+.net n0013 c04 c08
+.net n0014 c14 c06 c03 c08 c13
+.net n0015 c03 c13 c15 c16 c01 c08
+.net n0016 c08 c03 c14 c16 c11 c02
+.net n0017 c08 c15
+.net n0018 c06 c05 c07 c11
+.net n0019 c06 c16 c07
+.net n0020 c05 c09 c11 c03
+.net n0021 c04 c07 c11 c10
+.net n0022 c14 c05 c03 c15 c10 c04
+.net n0023 c06 c09 c02
+.net n0024 c09 c16 c13 c02 c08 c05
+.net n0025 c16 c05 c10
+.net n0026 c07 c15 c03 c05 c11
+.net n0027 c12 c02
+.net n0028 c07 c03 c08
+.net n0029 c10 c01
+.net n0030 c02 c11 c15 c12 c16 c04
+.net n0031 c13 c07 c08 c09 c03 c06
