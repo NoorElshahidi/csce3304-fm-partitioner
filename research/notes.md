@@ -53,7 +53,7 @@ a little at a time until nothing moves.
   chips; fast cooling gave about 700.
 - It's simple to write but needs a lot of tries.
 - My run: annealing found slightly better cuts on big netlists (981 vs 1008 at 1,000 cells) but
-  was 15 to 30 times slower than FM with buckets.
+  was 33 to 53 times slower than FM with buckets.
 
 ## Approach 3: TritonPart
 

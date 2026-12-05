@@ -9,9 +9,10 @@ rules as the hypergraph pass (balance band, highest gain, ties by name, lock, ke
 the shortest best prefix, passes until no improvement). Its result is then scored
 with the real rule: run.cut counts cut nets.
 
-Writes results/r4_clique.csv.
+Writes results/r4_clique.csv for part40, or results/r4_clique_<name>.csv for another netlist.
 """
 import argparse
+import os
 import statistics
 
 import common
@@ -94,7 +95,10 @@ def main():
         hyper_p0, _ = passes_until_stuck(cells, nets, start)
         rows.append((seed, edge_cut(adj, graph_p0), run.cut(nets, graph_p0),
                      edge_cut(adj, hyper_p0), run.cut(nets, hyper_p0)))
-    common.write_csv('r4_clique.csv',
+    name = 'r4_clique.csv'
+    if args.netlist:
+        name = f'r4_clique_{os.path.splitext(os.path.basename(path))[0]}.csv'
+    common.write_csv(name,
                      ['seed', 'graph_fm_cut_edges', 'graph_fm_cut_nets', 'hyper_fm_cut_edges', 'hyper_fm_cut_nets'],
                      rows)
 

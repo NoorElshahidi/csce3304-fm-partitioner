@@ -23,7 +23,7 @@ measure the submitted code. Everything is scored the same way: the number of cut
 | 1. Cut after every move of one pass, kept prefix marked | `python3 experiments/report_moves.py [--seed S]` | `r1_cut_per_move.csv`, `.png` |
 | 2. Cut after each pass of one run, until it stops improving | `python3 experiments/report_runs.py [--seed S]` | `r2_cut_per_pass.csv` |
 | 3. 10 random balanced starts: best, median, worst cut, run time | same command (`--starts 10` is the default) | `r3_starts.csv` |
-| 4. Nets replaced by clique edges, then cut nets counted | `python3 experiments/clique.py [NETLIST]` | `r4_clique.csv` |
+| 4. Nets replaced by clique edges, then cut nets counted | `python3 experiments/clique.py [NETLIST]` | `r4_clique.csv` (part40), `r4_clique_<name>.csv` otherwise |
 | 5. Time of one pass as the netlist grows (1,000+ cells) | `python3 experiments/report_pass_time.py` | `r5_pass_time.csv`, `.png` |
 
 For item 4, part40 has mostly small nets, so the two cost functions often agree there. Running it on a
