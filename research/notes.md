@@ -1,6 +1,6 @@
 # Research: Alternatives Study
 
-PDFs are in `papers/`. Results referred to below are in `experiments/results/`.
+Full citations are given for each paper below. Results referred to below are in `experiments/results/`.
 
 ## Baseline: Fiduccia-Mattheyses (my method)
 

@@ -94,7 +94,7 @@ Everything is in `run.py`:
 |---|---|
 | `run.py` | the program the grader runs |
 | `slides.pdf` | the full slide deck (problem, solution, results, alternatives study) |
-| `presentation.pdf` | the shorter deck for the 10-minute presentation |
+| `presentation.pdf` | the shorter deck for the 5-minute presentation and live demo |
 | `decks/` | the same two decks as PowerPoint files |
 | `experiments/` | report items, alternatives (Kernighan-Lin, simulated annealing, gain buckets) and how to run them; see `experiments/README.md` |
-| `research/` | notes on the papers read, and the papers |
+| `research/` | notes on the papers I read, with full citations |
