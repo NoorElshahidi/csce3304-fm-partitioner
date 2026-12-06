@@ -10,7 +10,8 @@ I used Claude (Anthropic), through Claude Code in VS Code, from Nov 24 to Dec 6,
 - Wrote the code in experiments/ (netlist generator, report items,
   Kernighan–Lin, annealing, gain buckets, comparison, animation) and its README.
 - Ran the grader and test scripts.
-- Drafted the research notes, and built the slides and charts from my results.
+- Drafted the research notes and wrote the main README.
+- Built the slides and charts from my results.
 
 ## What I did
 - Chose the approach and checked it against the handout's rules.
